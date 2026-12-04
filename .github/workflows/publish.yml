@@ -9,7 +9,13 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    
+    # PyPI trusted publishing (OIDC): no long-lived API token is stored. id-token lets this job
+    # request a short-lived credential that PyPI exchanges for an upload token, and the action
+    # attaches signed build attestations automatically.
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
     - uses: actions/checkout@v7
     
@@ -32,9 +38,5 @@ jobs:
         python -c "from whistic import Whistic, Vendors; print('Import successful')"
         python -c "import whistic; print(f'Package version: {whistic.__version__}')"
 
-    - name: Upload to PyPI
-      env:
-        TWINE_USERNAME: __token__
-        TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-      run: |
-        twine upload dist/*
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1 (v1.14.3)
